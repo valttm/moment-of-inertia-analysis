@@ -13,6 +13,7 @@ def main():
     project_root = Path(__file__).resolve().parent.parent
     data_dir = project_root / "data"
     figures_dir = project_root / "figures"
+    figures_dir.mkdir(parents=True, exist_ok=True)
 
     inner_file = data_dir / "inner-ring-averaged-data.csv"
     outer_file = data_dir / "outer-ring-averaged-data.csv"
@@ -51,6 +52,11 @@ def main():
     
     innerfit = linregress(t_mid_inner, inner_omega)
     outerfit = linregress(t_mid_outer, outer_omega)
+
+    # The gradient of angular velocity against time gives angular acceleration.
+    # These are unweighted fits; standard errors are estimated from residual scatter.
+    print(f"Inner ring angular acceleration: {innerfit.slope:.2f} ± {innerfit.stderr:.2f} rad/s^2")
+    print(f"Outer ring angular acceleration: {outerfit.slope:.2f} ± {outerfit.stderr:.2f} rad/s^2")
     
     xfit_inner = np.linspace(np.min(t_mid_inner), np.max(t_mid_inner), 100)
     xfit_outer = np.linspace(np.min(t_mid_outer), np.max(t_mid_outer), 100)
@@ -74,7 +80,7 @@ def main():
     
     plt.tight_layout()
     plt.legend()
-    plt.savefig("figures/angular_velocity_plot.png", dpi=300)
+    plt.savefig(figures_dir / "angular_velocity_plot.png", dpi=300)
     plt.show()
   
 if __name__ == "__main__":
